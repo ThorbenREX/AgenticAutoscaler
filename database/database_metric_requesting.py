@@ -1,27 +1,33 @@
 import psycopg2
 import datetime
 
-def get_metrics_by_timespan(cursor:psycopg2.extensions.cursor,startdatetime, enddatetime):   
+def store_cursor(cursor:psycopg2.extensions.cursor):
+    global agentcursor
+    agentcursor = cursor
+
+
+def get_metrics_by_timespan(startdatetime: str, enddatetime: str) -> str:   
     timespan_query = "SELECT * FROM metric_collection WHERE time BETWEEN %s and %s"
-    cursor.execute(timespan_query,(startdatetime, enddatetime))
-    returned_metrics = cursor.fetchall()
+    agentcursor.execute(timespan_query,(startdatetime, enddatetime))
+    returned_metrics = agentcursor.fetchall()
     cleanedmetrics = cleanupmetrics(returned_metrics)
-    print(cleanedmetrics)
+    return cleanedmetrics
 
-
-def get_metrics_by_offset(cursor:psycopg2.extensions.cursor,timedelta):
+def get_metrics_by_offset(days: int, hours: int, minutes: int, seconds: int) -> str:
     currenttime = datetime.datetime.now().replace(microsecond=0)
     metric_interval = datetime.timedelta(minutes=5)
+    timedelta = datetime.timedelta(days=days,hours=hours,minutes=minutes,seconds=seconds)
 
     starttime = currenttime-timedelta-metric_interval
     endtime = currenttime-timedelta+metric_interval
 
     offsetquery = "SELECT * FROM metric_collection WHERE time BETWEEN %s and %s"
 
-    cursor.execute(offsetquery,(starttime,endtime))
-    returned_metrics = cursor.fetchall()
+    agentcursor.execute(offsetquery,(starttime,endtime))
+    returned_metrics = agentcursor.fetchall()
     cleanedmetrics = cleanupmetrics(returned_metrics)
     print(cleanedmetrics)
+    return cleanedmetrics
 
 
 

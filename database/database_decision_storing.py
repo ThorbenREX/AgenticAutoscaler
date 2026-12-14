@@ -1,8 +1,8 @@
 import datetime
 import json
 import threading
-
 import psycopg2
+
 
 def store_decision(cursor, decisionobject) -> threading.Thread:
     storagethread = threading.Thread(target=store_decision_thread,args=(cursor,decisionobject,))

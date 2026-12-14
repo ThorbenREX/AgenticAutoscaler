@@ -14,7 +14,7 @@ namearray = ["minreplicas","maxreplicas","cpuUtilization","cpuAverageUtilization
                         "Correct object syntax: {{'minreplicas':a,'maxreplicas':b,'cpuUtilization':c,'cpuAverageUtilization':'d','memoryUtilization':e,'memoryAverageUtilization':'f'}}" \
                         "If no change to a specific element has to be made set the value to null",
                         return_direct=False)
-def collect_changes(deploymentname, changejsonobject):
+def collect_changes(deploymentname, changejsonobject)->str:
     global changedict
     global namearray
     try:
@@ -95,9 +95,10 @@ def commit_changes():
 
 
 
-@tool('clear_changes', description="Empties the buffer of any un-commited changes without commiting them.", return_direct=False)
-def clear_changes():
+@tool('clear_changes', description="Empties the buffer of any un-commited changes without commiting them. Returns 'Emptied Buffer' once done", return_direct=False)
+def clear_changes()->str:
     global changedict
     changedict = {}
+    return "Emptied buffer"
 
 
