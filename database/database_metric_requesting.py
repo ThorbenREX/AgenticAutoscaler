@@ -1,7 +1,7 @@
 import psycopg2
 import datetime
 
-def store_cursor(cursor:psycopg2.extensions.cursor):
+def store_metric_query_cursor(cursor:psycopg2.extensions.cursor):
     global agentcursor
     agentcursor = cursor
 

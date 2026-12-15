@@ -12,7 +12,6 @@ import threading
 
 def start_storage_loop(databasecursor:psycopg2.extensions.cursor) -> threading.Thread:
     #TODO Create background-loop to fetch kubernetes metrics and store them in database
-    kubernetes.config.load_kube_config()
     storagethread = threading.Thread(target=receive_and_store_cluster_metrics, args=(databasecursor,))
     storagethread.start()
     return storagethread

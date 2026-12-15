@@ -48,10 +48,12 @@ def setup_decision_table(cursor:psycopg2.extensions.cursor):
 def prepare_database_get_cursors() -> list[psycopg2.extensions.cursor]:
     connection = connect_to_postgresql_database()
     connection.autocommit = True
-    agent_cursor = connection.cursor()
+    decision_storage_cursor = connection.cursor()
+    decision_query_cursor = connection.cursor()
     metric_storage_cursor = connection.cursor()
-    setup_metric_table(agent_cursor)
-    setup_decision_table(agent_cursor)
+    metric_query_cursor = connection.cursor()
+    setup_metric_table(metric_storage_cursor)
+    setup_decision_table(decision_storage_cursor)
 
-    return [agent_cursor,metric_storage_cursor]
+    return [metric_storage_cursor, metric_query_cursor, decision_storage_cursor, decision_query_cursor]
 
