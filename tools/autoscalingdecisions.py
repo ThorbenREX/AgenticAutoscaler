@@ -6,7 +6,7 @@ from cluster.handleautoscalerchanges import apply_autoscaling_changes
 
 
 changebuffer = {}
-namearray = ["minreplicas","maxreplicas","cpuUtilization","cpuAverageUtilization","memoryUtilization","memoryAverageUtilization"]
+namearray = ["minReplicas","maxReplicas","cpuUtilization","cpuAverageUtilization","memoryUtilization","memoryAverageUtilization"]
 
 @tool('collect_changes',return_direct=False)
 def collect_changes(deployment_name:str, change_dictionary:dict, reason:str)->str:
@@ -67,10 +67,10 @@ def validate_change(fieldname, value) -> str:
                                 return "minReplicas:not_an_integer"
                 else:
                     parser = ConfigParser()
-                    parser.read("../config.ini")
+                    parser.read("config.ini")
                     section = "cluster"
                     maxreplicalimit = parser.get(section, "maxreplicalimit")
-                    if value > maxreplicalimit:
+                    if value > int(maxreplicalimit):
                         return "maxReplicas:must_be_smaller_than_hard_limit_of_"+str(maxreplicalimit)
             case "cpuUtilization":
                 if not isinstance(value, int):
@@ -114,6 +114,7 @@ def commit_changes():
     Call this function only after being sure no more changes are necessary as this will end the current session.
     """
     global changebuffer
+    print("agent called 'commit_changes()'")
     apply_autoscaling_changes(changebuffer)
     clear_change_buffer()
 
@@ -125,6 +126,7 @@ def clear_buffer()->str:
     Empties the buffer of any un-commited changes without commiting them. Returns 'Emptied Buffer' once done
     """
     clear_change_buffer()
+    print("agent called 'clear_buffer()'")
     return "Emptied buffer"
 
 

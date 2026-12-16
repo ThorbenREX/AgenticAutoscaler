@@ -1,5 +1,6 @@
 from configparser import ConfigParser
 from time import sleep
+import datetime
 
 from scalingagent import run_one_agent_loop
 from database.database_setup import prepare_database_get_cursors
@@ -7,8 +8,6 @@ from database.database_metric_storing import start_storage_loop
 from database.database_metric_requesting import store_metric_query_cursor
 from database.database_decision_requesting import store_decisions_query_cursor
 from database.database_decision_storing import store_decision_storage_cursor
-from tools.autoscalingdecisions import collect_changes, commit_changes
-from tools.get_cluster_information import get_current_autoscaling_configs
 import kubernetes
 
 from cluster.handleautoscalerchanges import apply_autoscaling_changes
@@ -27,9 +26,10 @@ def main():
     parser.read("config.ini")
     section = "agent"
     timedelay = parser.get(section, "agentdelayseconds")
+    start_time = datetime.datetime.today().replace(microsecond=0)
 
     while(True):
-        run_one_agent_loop()
+        run_one_agent_loop(start_time)
         sleep(int(timedelay))
     
 

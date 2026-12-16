@@ -7,7 +7,7 @@ def apply_autoscaling_changes(changebuffer:dict):
     parser.read("config.ini")
     section = "cluster"
     namespace = parser.get(section, "namespace")
-    api = client.AutoscalingV2Api()
+    api = client.AutoscalingV1Api()
 
     valid_changes = []
 
@@ -19,7 +19,7 @@ def apply_autoscaling_changes(changebuffer:dict):
         for hpa in hpas:
             if hpa.spec.scale_target_ref and hpa.spec.scale_target_ref.kind == "Deployment" and hpa.spec.scale_target_ref.name == deployment:
                 targethpa = hpa
-        if hpa is None:
+        if targethpa is None:
             print("No HPA found for:" + str(deployment))
         else:
             patchbody = patch_body_builder(changeelement)

@@ -37,8 +37,8 @@ def cleanupdecisions(rawdecisions:list)->str:
     deploymentdict = {}
     for entry in rawdecisions:
         print(entry)
-        timestamp = entry.get("time")
-        storageobject = entry.get("decision")
+        timestamp = entry[0]
+        storageobject = entry[1]
         decisions = storageobject.get("allchanges")
         for decision in decisions:
             if decision.get("name") in deploymentdict.keys():

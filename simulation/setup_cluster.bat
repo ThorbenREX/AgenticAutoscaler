@@ -19,6 +19,13 @@ kubectl create -f teastore-clusterip.yaml
 if errorlevel 1 exit /b 1
 exit /b 0
 
+for /f "tokens=1,2" %%A in ('kubectl get deployments -A -o custom-columns^=NS:.metadata.namespace^,NAME:.metadata.name --no-headers') do (
+    kubectl autoscale deployment %%B -n %%A --cpu-percent=50 --min=1 --max=1
+    if errorlevel 1 exit /b 1
+)
+
+
+
 :configureNode
 set "NODE_NAME=%~1"
 set "NODE_IPS="

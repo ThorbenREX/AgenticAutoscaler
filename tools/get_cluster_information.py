@@ -11,6 +11,7 @@ def get_current_cluster_metrics()->str:
     """
     Returns the most recent metrics possible directly from the cluster.
     """
+    print("agent called 'get_current_cluster_metrics()'")
     fullmetrics = build_metric_json_object()
     currenttime = datetime.datetime.today().replace(microsecond=0)
     metrics = cleanupmetrics([[currenttime, fullmetrics]])
@@ -20,8 +21,9 @@ def get_current_cluster_metrics()->str:
 @tool('get_current_autoscaling_configs',return_direct=False)
 def get_current_autoscaling_configs()->str:
     """
-    Returns all existing 
+    Returns the configurations of all existing hpa autoscalers
     """
+    print("agent called 'get_current_autoscaling_configs()'")
     parser = ConfigParser()
     parser.read("config.ini")
     section = "cluster"
