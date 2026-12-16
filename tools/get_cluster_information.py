@@ -17,7 +17,7 @@ def get_current_cluster_metrics()->str:
     return metrics
 
 
-#@tool('get_current_autoscaling_configs',return_direct=False)
+@tool('get_current_autoscaling_configs',return_direct=False)
 def get_current_autoscaling_configs()->str:
     """
     Returns all existing 

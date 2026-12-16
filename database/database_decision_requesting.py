@@ -38,20 +38,22 @@ def cleanupdecisions(rawdecisions:list)->str:
     for entry in rawdecisions:
         print(entry)
         timestamp = entry.get("time")
-        decisionlist = entry.get("decision")
-        for decision in decisionlist:
+        storageobject = entry.get("decision")
+        decisions = storageobject.get("allchanges")
+        for decision in decisions:
             if decision.get("name") in deploymentdict.keys():
-                deploymentdict[decision.get("name")].append((decision.get("decisions"), timestamp))
+                deploymentdict[decision.get("name")].append((decision.get("changes"),decision.get("reason"), timestamp))
             else:
-                deploymentdict[decision.get("name")] = [(decision.get("decisions"),timestamp)]
+                deploymentdict[decision.get("name")] = [(decision.get("changes"), decision.get("reason"), timestamp)]
 
     cleanedstring = ""
     for deploymentname, decisiondata in deploymentdict.items():
         cleanedstring += deploymentname + ":\n"
         for data in decisiondata:
             decisions = data[0]
-            decisiontimestamp = data[1]
+            reason = data[1]
+            decisiontimestamp = data[2]
             for entryname, value in decisions.items():
-                cleanedstring += entryname + ":" + str(value) + "   "
+                cleanedstring += entryname + ":" + str(value) + "   " + str(reason) + "   "
             cleanedstring += "timestamp:" + str(decisiontimestamp) + "\n"
     return cleanedstring

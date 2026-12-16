@@ -8,8 +8,8 @@ from cluster.handleautoscalerchanges import apply_autoscaling_changes
 changebuffer = {}
 namearray = ["minreplicas","maxreplicas","cpuUtilization","cpuAverageUtilization","memoryUtilization","memoryAverageUtilization"]
 
-#@tool('collect_changes',return_direct=False)
-def collect_changes(deployment_name:str, change_dictionary:dict)->str:
+@tool('collect_changes',return_direct=False)
+def collect_changes(deployment_name:str, change_dictionary:dict, reason:str)->str:
     """
     Collects planned changes to the autoscaler of a specific deployment and stores it inside a buffer.
     All changes will only be applied once commit_changes() is called.
@@ -17,7 +17,8 @@ def collect_changes(deployment_name:str, change_dictionary:dict)->str:
     Args:
         deployment_name: The name of the deployment whichs autoscaler should be changed
         change_dictionary: A dictionary following the format {{'minReplicas':a,'maxReplicas':b,'cpuUtilization':c,'cpuAverageUtilization':'d','memoryUtilization':e,'memoryAverageUtilization':'f'}}
-        
+        reason: A concise reason for why these changes are necessary
+
     Rules for change_dictionary:
         All entries have to be provided, if a value does not need changing give it the value -1.
         In case the value is not -1, following rules apply to the different entries:
@@ -31,7 +32,6 @@ def collect_changes(deployment_name:str, change_dictionary:dict)->str:
         "Ok" if everything was good and the changes have been buffered
         "SyntaxError" if change_dictionary did not follow proper Syntax
         "ValueError:field:reason" if any field inside the dictionary had a wrong Type or invalid Value
-
     """
     global changebuffer
     global namearray
@@ -47,7 +47,8 @@ def collect_changes(deployment_name:str, change_dictionary:dict)->str:
             returnmessage = "ValueError:"+founderror
             return returnmessage
 
-    changebuffer[deployment_name] = change_dictionary
+    print(str(deployment_name) + ":" + str(change_dictionary) + " for " + reason)
+    changebuffer[deployment_name] = {"changes":change_dictionary, "reason":reason}
     return returnmessage
 
 
@@ -105,7 +106,7 @@ def validate_change(fieldname, value) -> str:
 
 
 
-#@tool('commit_changes', return_direct=True)
+@tool('commit_changes', return_direct=True)
 def commit_changes():
     """
     Calling this function commits all changes in the buffer to the cluster.

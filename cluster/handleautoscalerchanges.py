@@ -12,7 +12,9 @@ def apply_autoscaling_changes(changebuffer:dict):
     valid_changes = []
 
     hpas = api.list_namespaced_horizontal_pod_autoscaler(namespace).items
-    for deployment, changeelement in changebuffer.items():
+    for deployment, element in changebuffer.items():
+        changeelement = element.get("changes")
+        reason = element.get("reason")
         targethpa = None
         for hpa in hpas:
             if hpa.spec.scale_target_ref and hpa.spec.scale_target_ref.kind == "Deployment" and hpa.spec.scale_target_ref.name == deployment:
@@ -21,9 +23,8 @@ def apply_autoscaling_changes(changebuffer:dict):
             print("No HPA found for:" + str(deployment))
         else:
             patchbody = patch_body_builder(changeelement)
-            print(patchbody)
             api.patch_namespaced_horizontal_pod_autoscaler(targethpa.metadata.name,namespace,body=patchbody)
-            valid_changes.append({"name":deployment,"changes":changeelement}) 
+            valid_changes.append({"name":deployment,"changes":changeelement, "reason": reason}) 
     processdecisions(valid_changes)
     
 

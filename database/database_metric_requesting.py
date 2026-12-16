@@ -26,7 +26,6 @@ def get_metrics_by_offset(days: int, hours: int, minutes: int, seconds: int) -> 
     agentcursor.execute(offsetquery,(starttime,endtime))
     returned_metrics = agentcursor.fetchall()
     cleanedmetrics = cleanupmetrics(returned_metrics)
-    print(cleanedmetrics)
     return cleanedmetrics
 
 
